@@ -145,12 +145,28 @@ def _build_skewed_scan_png(text_lines: list[str]) -> bytes:
     img = Image.new("RGB", (w, h), color=(246, 243, 234))
     draw = ImageDraw.Draw(img)
 
-    try:
-        font_lg = ImageFont.truetype("arial.ttf", 36)
-        font_md = ImageFont.truetype("arial.ttf", 25)
-    except OSError:
-        font_lg = ImageFont.load_default()
-        font_md = ImageFont.load_default()
+    font_lg = None
+    font_md = None
+    for candidate in (
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+        "arial.ttf",
+    ):
+        try:
+            font_lg = ImageFont.truetype(candidate, 36)
+            font_md = ImageFont.truetype(candidate.replace("-Bold", ""), 26)
+            break
+        except OSError:
+            continue
+    if font_lg is None or font_md is None:
+        try:
+            font_lg = ImageFont.load_default(size=36)
+            font_md = ImageFont.load_default(size=26)
+        except TypeError:
+            font_lg = ImageFont.load_default()
+            font_md = ImageFont.load_default()
 
     # Subtle paper border
     draw.rectangle([50, 50, w - 50, h - 50], outline=(80, 80, 80), width=3)
