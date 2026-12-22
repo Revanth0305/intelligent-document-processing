@@ -11,6 +11,7 @@ import {
   LineChart,
   Line,
   CartesianGrid,
+  Legend,
 } from 'recharts';
 import {
   CheckCircle2,
@@ -245,17 +246,25 @@ export function DashboardView({
                       dataKey="count"
                       nameKey="status"
                       cx="50%"
-                      cy="50%"
-                      innerRadius={56}
-                      outerRadius={92}
+                      cy="45%"
+                      innerRadius={52}
+                      outerRadius={80}
                       paddingAngle={3}
-                      label={(entry) => `${entry.status} (${entry.count})`}
                     >
                       {(metrics?.status_split || []).map((entry, idx) => (
                         <Cell key={idx} fill={STATUS_COLORS[entry.status] || '#64748b'} />
                       ))}
                     </Pie>
                     <Tooltip contentStyle={TOOLTIP_STYLE} />
+                    <Legend
+                      verticalAlign="bottom"
+                      height={32}
+                      formatter={(value: string) => {
+                        const row = (metrics?.status_split || []).find((s) => s.status === value);
+                        return `${value.replace('_', ' ')} (${row?.count ?? 0})`;
+                      }}
+                      wrapperStyle={{ fontSize: '12px', color: '#cbd5e1' }}
+                    />
                   </PieChart>
                 </ResponsiveContainer>
               </div>

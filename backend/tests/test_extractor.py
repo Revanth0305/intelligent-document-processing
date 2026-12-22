@@ -36,3 +36,19 @@ def test_extracts_header_totals_and_pipe_line_items():
     assert len(extracted.line_items) == 1
     assert extracted.line_items[0]["hsn_sac"] == "998315"
     assert extracted.line_items[0]["line_amount"] == 30000.0
+
+
+def test_trims_adjacent_two_column_pdf_labels():
+    sample_text = """
+    TAX INVOICE
+    SUPPLIER DETAILS BUYER & ORDER DETAILS
+    Vendor: Apex Office Equipments Date: 2026-12-19
+    Place of Supply: Karnataka (29) Due Date: 2027-01-03
+    Payment Terms: Net 15 PO Reference: PO-2026-999
+    """
+    extracted = extract_structured_fields(sample_text, base_ocr_confidence=95.0)
+    assert extracted.vendor_name == "Apex Office Equipments"
+    assert extracted.buyer_name is None
+    assert extracted.place_of_supply == "Karnataka (29)"
+    assert extracted.payment_terms == "Net 15"
+    assert extracted.po_reference == "PO-2026-999"

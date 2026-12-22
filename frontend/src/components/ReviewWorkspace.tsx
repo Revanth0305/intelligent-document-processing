@@ -651,15 +651,15 @@ export function ReviewWorkspace({
               </button>
             </div>
             <div className="table-wrap" style={{ border: 'none' }}>
-              <table>
+              <table style={{ minWidth: 640 }}>
                 <thead>
                   <tr>
-                    <th>Description</th>
-                    <th style={{ width: 84 }}>HSN/SAC</th>
-                    <th style={{ width: 62 }}>Qty</th>
-                    <th style={{ width: 92 }}>Rate</th>
-                    <th style={{ width: 64 }}>Tax %</th>
-                    <th style={{ width: 96 }}>Amount</th>
+                    <th style={{ minWidth: 165 }}>Description</th>
+                    <th style={{ width: 92 }}>HSN/SAC</th>
+                    <th style={{ width: 68 }}>Qty</th>
+                    <th style={{ width: 98 }}>Rate</th>
+                    <th style={{ width: 68 }}>Tax %</th>
+                    <th style={{ width: 102 }}>Amount</th>
                     <th style={{ width: 42 }} />
                   </tr>
                 </thead>

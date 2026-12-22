@@ -220,6 +220,17 @@ def _extract_line_items_from_text(text: str, base_conf: float) -> list[dict[str,
     return items
 
 
+def _trim_adjacent_label(value: str | None, stop_tokens: tuple[str, ...]) -> str | None:
+    if not value:
+        return None
+    cleaned = value.split("\n")[0].strip(" ,:-")
+    for token in stop_tokens:
+        m = re.search(rf"\s+{token}\b.*$", cleaned, re.IGNORECASE)
+        if m:
+            cleaned = cleaned[: m.start()].strip(" ,:-")
+    return cleaned or None
+
+
 def extract_structured_fields(
     text: str,
     tables: list[list[list[str | None]]] | None = None,
@@ -285,7 +296,7 @@ def extract_structured_fields(
     doc.vendor_name = _search_first(
         text_norm,
         [
-            r"(?:Vendor|Supplier|Seller|From)\s*[:#-]?\s*([A-Za-z0-9&.,'()\- ]{3,80})",
+            r"(?:Vendor|Supplier|Seller|From)\s*[:#-]\s*([A-Za-z0-9&.,'()\- ]{3,80})",
         ],
     )
     if not doc.vendor_name:
@@ -293,18 +304,28 @@ def extract_structured_fields(
             clean = ln.strip()
             if (
                 len(clean) >= 4
-                and not any(k in clean.upper() for k in ("TAX INVOICE", "INVOICE", "PURCHASE ORDER", "GSTIN", "PAGE "))
+                and not any(k in clean.upper() for k in ("TAX INVOICE", "INVOICE", "PURCHASE ORDER", "GSTIN", "PAGE ", "SUPPLIER DETAILS", "BUYER"))
             ):
                 doc.vendor_name = clean[:120]
                 break
+    doc.vendor_name = _trim_adjacent_label(
+        doc.vendor_name,
+        ("Date", "Invoice\\s*No", "PO\\s*No", "Buyer", "GSTIN", "Due\\s*Date", "Delivery", "Order", "Bill\\s*To"),
+    )
     doc.field_confidences["vendor_name"] = conf(-1.5) if doc.vendor_name else 0.0
 
     doc.buyer_name = _search_first(
         text_norm,
         [
-            r"(?:Buyer|Bill\s*To|Customer|Ship\s*To)\s*[:#-]?\s*([A-Za-z0-9&.,'()\- ]{3,80})",
+            r"(?:Buyer|Bill\s*To|Customer|Ship\s*To)\s*[:#-]\s*([A-Za-z0-9&.,'()\- ]{3,80})",
         ],
     )
+    doc.buyer_name = _trim_adjacent_label(
+        doc.buyer_name,
+        ("Due\\s*Date", "Delivery", "PO\\s*Ref(?:erence)?", "Purchase\\s*Order", "Buyer\\s*GSTIN", "GSTIN", "Date", "Payment", "Place\\s*of"),
+    )
+    if doc.buyer_name and doc.buyer_name.upper().startswith(("& ORDER", "ORDER DETAILS", "DETAILS")):
+        doc.buyer_name = None
     doc.field_confidences["buyer_name"] = conf(-2.0) if doc.buyer_name else 0.0
 
     # GSTINs
@@ -317,7 +338,11 @@ def extract_structured_fields(
     # Place of supply, PO reference, payment terms
     doc.place_of_supply = _search_first(
         text_norm,
-        [r"Place\s*of\s*Supply\s*[:#-]?\s*([A-Za-z0-9\s()\-]{2,50})"],
+        [r"Place\s*of\s*Supply\s*[:#-]\s*([A-Za-z0-9\s()\-]{2,50})"],
+    )
+    doc.place_of_supply = _trim_adjacent_label(
+        doc.place_of_supply,
+        ("Due\\s*Date", "Delivery", "PO\\s*Ref(?:erence)?", "Payment", "Buyer", "Date", "GSTIN"),
     )
     doc.field_confidences["place_of_supply"] = conf(-3.0) if doc.place_of_supply else 0.0
 
@@ -335,7 +360,11 @@ def extract_structured_fields(
 
     doc.payment_terms = _search_first(
         text_norm,
-        [r"Payment\s*Terms\s*[:#-]?\s*([A-Za-z0-9\s\-]{2,40})"],
+        [r"Payment\s*Terms\s*[:#-]\s*([A-Za-z0-9\s\-]{2,40})"],
+    )
+    doc.payment_terms = _trim_adjacent_label(
+        doc.payment_terms,
+        ("PO\\s*Ref(?:erence)?", "Purchase\\s*Order", "Due\\s*Date", "Delivery", "Buyer", "Place\\s*of", "GSTIN", "Date"),
     )
 
     # Currency
