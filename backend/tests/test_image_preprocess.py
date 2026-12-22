@@ -21,4 +21,4 @@ def test_opencv_preprocess_detects_skew_and_saves_before_after(tmp_path):
     assert proc_out.exists()
     assert res.metadata["deskew_applied"] is True
     assert abs(res.metadata["skew_angle_deg"]) > 2.0
-    assert "adaptive_threshold" in res.metadata["steps"]
+    assert "otsu_threshold" in res.metadata["steps"]

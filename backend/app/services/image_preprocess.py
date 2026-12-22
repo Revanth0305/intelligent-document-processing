@@ -181,24 +181,20 @@ def preprocess_page_image(
         enhanced = rotate_image(enhanced, skew_angle, border_value=255)
         steps.append(f"deskew_{skew_angle:+.2f}deg")
 
-    # Subtle sharpening (unsharp mask)
-    blur = cv2.GaussianBlur(enhanced, (0, 0), 1.2)
-    sharpened = cv2.addWeighted(enhanced, 1.45, blur, -0.45, 0)
+    # Background illumination normalization (flattens phone-camera shadows evenly)
+    bg_sigma = max(21, int(min(enhanced.shape[:2]) * 0.035) | 1)
+    bg = cv2.GaussianBlur(enhanced, (bg_sigma, bg_sigma), 0)
+    normalized = cv2.divide(enhanced, bg, scale=255)
+    steps.append("bg_normalize")
+
+    # Gentle sharpening (unsharp mask) without ringing halos
+    blur = cv2.GaussianBlur(normalized, (0, 0), 1.0)
+    sharpened = cv2.addWeighted(normalized, 1.25, blur, -0.25, 0)
     steps.append("unsharp_mask")
 
-    # Adaptive Gaussian threshold for crisp OCR readability
-    adaptive = cv2.adaptiveThreshold(
-        sharpened,
-        255,
-        cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
-        cv2.THRESH_BINARY,
-        31,
-        11,
-    )
-    # Remove tiny isolated specks with 2x2 morphological close/open
-    kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (2, 2))
-    cleaned = cv2.morphologyEx(adaptive, cv2.MORPH_OPEN, kernel, iterations=1)
-    steps.append("adaptive_threshold")
+    # Crisp Otsu binarization preserves thin character strokes for Tesseract 5 LSTM
+    _, cleaned = cv2.threshold(sharpened, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    steps.append("otsu_threshold")
 
     after_contrast = float(np.std(sharpened))
     cv2.imwrite(str(processed_out), cleaned)
