@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Local Data & Env
+.env
+backend/data/
+backend/tests/_test_data/
+*.db
+*.db-journal
+
+# Node
+frontend/node_modules/
+frontend/dist/
+.DS_Store
+Thumbs.db
