@@ -1,5 +1,9 @@
 # DocuVerify IDP — Intelligent Document Processing System
 
+> **Live Demo:** [docuverify-idp.netlify.app](https://docuverify-idp.netlify.app) · **API:** [docuverify-idp-api-production.up.railway.app](https://docuverify-idp-api-production.up.railway.app) · **Swagger Docs:** [/docs](https://docuverify-idp-api-production.up.railway.app/docs)
+>
+> *Includes a 1-click 5-document Demo Pack (matching PO, clean Karnataka GST invoice, skewed scan with live OpenCV + Tesseract 5.5 OCR, tampered Mod-36/math invoice, and fuzzy duplicate).*
+
 A full-stack Intelligent Document Processing (IDP) workbench combining **Hybrid PDF/OpenCV/Tesseract OCR**, **Indian GSTIN Mod-36 compliance validation**, **3-layer fuzzy duplicate detection**, **Invoice ↔ PO matching**, **Human-in-the-Loop split-screen review**, and **formatted multi-sheet Excel export**.
 
 ## Key Features
